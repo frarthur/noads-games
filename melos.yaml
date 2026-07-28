@@ -1,0 +1,46 @@
+name: noads_games
+
+packages:
+  - packages/**
+  - games/**
+  - .
+
+ide:
+  intellij:
+    enabled: true
+
+command:
+  bootstrap:
+    runPubGetInParallel: true
+    usePubspecOverrides: true
+
+scripts:
+  analyze:
+    run: melos exec -- "dart analyze ."
+    description: Run static analysis on all packages.
+
+  format:
+    run: melos exec -- "dart format ."
+    description: Format all Dart code.
+
+  format:check:
+    run: melos exec -- "dart format --set-exit-if-changed ."
+    description: Check that all Dart code is formatted.
+
+  test:
+    run: melos exec --fail-fast -- "flutter test"
+    description: Run tests for all packages.
+    packageFilters:
+      dirExists: test
+      flutter: true
+
+  test:plain:
+    run: melos exec --fail-fast -- "dart test"
+    description: Run tests for pure Dart packages.
+    packageFilters:
+      dirExists: test
+      flutter: false
+
+  clean:
+    run: melos exec -- "flutter clean"
+    description: Clean all build artifacts.
