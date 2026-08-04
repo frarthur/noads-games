@@ -28,7 +28,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
       ],
     );
     if (name != null && name.isNotEmpty) {
-      await PlayerManager.instance.add(name);
+      PlayerManager.instance.add(name);
       setState(() {});
     }
   }
@@ -82,7 +82,13 @@ class _PlayersScreenState extends State<PlayersScreen> {
             title: Text(p.name),
             subtitle: Text('$wins victoires'),
             trailing: PopupMenuButton<String>(
-              onSelected: (v) { if (v == 'rename') _renamePlayer(p.id, p.name); else _deletePlayer(p.id); },
+              onSelected: (v) {
+                if (v == 'rename') {
+                  _renamePlayer(p.id, p.name);
+                } else {
+                  _deletePlayer(p.id);
+                }
+              },
               itemBuilder: (_) => [const PopupMenuItem(value: 'rename', child: Text('Renommer')), const PopupMenuItem(value: 'delete', child: Text('Supprimer'))],
             ),
           );

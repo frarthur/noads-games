@@ -119,7 +119,7 @@ class PlayerManager {
     var total = 0;
     for (final entry in all.entries) {
       if (entry.key.startsWith('${playerId}_')) {
-        total += (entry.value['wins'] as int?) ?? 0;
+        total += entry.value['wins'] ?? 0;
       }
     }
     return {'wins': total};

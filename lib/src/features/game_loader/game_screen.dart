@@ -27,7 +27,6 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
   late String? _rules;
   StreamSubscription<GameState>? _statsSubscription;
   bool _hasRecorded = false;
-  Timer? _saveDebounce;
   late final AnimationController _achievementController;
   late final Animation<Offset> _achievementSlide;
   List<Achievement> _newAchievements = [];

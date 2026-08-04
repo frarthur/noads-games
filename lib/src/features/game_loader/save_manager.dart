@@ -39,7 +39,7 @@ class SaveManager {
   }
 
   String? getSaveDifficulty(String gameId) {
-    final prefix = '${_prefix}${gameId}_';
+    final prefix = '$_prefix${gameId}_';
     for (final key in _prefs?.getKeys() ?? <String>{}) {
       if (key.startsWith(prefix)) {
         return key.substring(prefix.length);
