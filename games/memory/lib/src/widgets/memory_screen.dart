@@ -36,12 +36,13 @@ class _MemoryScreenState extends State<MemoryScreen> {
       totalPairs: 0,
     );
     _subscription = widget.game.stateStream.listen((s) {
-      if (mounted) setState(() {
-        _currentState = s as MemoryState;
-        _showPause = false;
-      });
+      if (mounted) {
+        setState(() {
+          _currentState = s as MemoryState;
+          _showPause = false;
+        });
+      }
     });
-    widget.game.init();
   }
 
   @override
@@ -79,15 +80,14 @@ class _MemoryScreenState extends State<MemoryScreen> {
                           physics: const NeverScrollableScrollPhysics(),
                           gridDelegate:
                               SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: _currentState.cols,
-                            mainAxisSpacing: 4,
-                            crossAxisSpacing: 4,
-                          ),
+                                crossAxisCount: _currentState.cols,
+                                mainAxisSpacing: 4,
+                                crossAxisSpacing: 4,
+                              ),
                           itemCount: _currentState.cards.length,
                           itemBuilder: (context, index) {
                             final card = _currentState.cards[index];
-                            final isVisible =
-                                card.isFlipped || card.isMatched;
+                            final isVisible = card.isFlipped || card.isMatched;
 
                             return GestureDetector(
                               onTap: () => widget.game.flipCard(card.id),
@@ -121,14 +121,6 @@ class _MemoryScreenState extends State<MemoryScreen> {
               ),
             ],
           ),
-          if (_currentState.status == GameStatus.idle)
-            Center(
-              child: ElevatedButton.icon(
-                onPressed: () => widget.game.start(),
-                icon: const Icon(Icons.play_arrow),
-                label: const Text('Jouer'),
-              ),
-            ),
           if (_showPause)
             GamePauseOverlay(
               onResume: () {

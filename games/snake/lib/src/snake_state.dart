@@ -17,7 +17,7 @@ class SnakeState extends GameState {
   final int gridWidth;
   final int gridHeight;
 
-  const SnakeState({
+  SnakeState({
     required this.status,
     required this.score,
     required this.elapsedTime,

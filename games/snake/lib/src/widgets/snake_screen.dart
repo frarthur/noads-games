@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -19,6 +20,7 @@ class SnakeScreen extends StatefulWidget {
 
 class _SnakeScreenState extends State<SnakeScreen> {
   StreamSubscription<GameState>? _subscription;
+  final FocusNode _focusNode = FocusNode();
   SnakeState _currentState = SnakeState(
     status: GameStatus.idle,
     score: 0,
@@ -32,6 +34,7 @@ class _SnakeScreenState extends State<SnakeScreen> {
   @override
   void initState() {
     super.initState();
+    _focusNode.requestFocus();
     _subscription = widget.game.stateStream.listen((state) {
       if (mounted) {
         setState(() {
@@ -40,25 +43,17 @@ class _SnakeScreenState extends State<SnakeScreen> {
         });
       }
     });
-    widget.game.init();
-    _startGame();
-  }
-
-  void _startGame() {
-    widget.game.start();
-    setState(() {
-      _currentState = widget.game.state as SnakeState;
-    });
   }
 
   @override
   void dispose() {
+    _focusNode.dispose();
     _subscription?.cancel();
     super.dispose();
   }
 
-  void _onKey(RawKeyEvent event) {
-    if (event is! RawKeyDownEvent) return;
+  void _onKey(KeyEvent event) {
+    if (event is! KeyDownEvent) return;
     if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
       widget.game.changeDirection(Direction.up);
     } else if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
@@ -71,28 +66,32 @@ class _SnakeScreenState extends State<SnakeScreen> {
   }
 
   void _swipe(DragEndDetails details) {
-    final velocity = details.primaryVelocity ?? 0;
-    if (velocity.abs() < 100) return;
-    if (velocity < 0) {
-      if (velocity.abs() > (details.primaryVelocity ?? 0).abs() / 2) {
-        widget.game.changeDirection(Direction.up);
-      } else {
-        widget.game.changeDirection(Direction.left);
-      }
+    final v = details.primaryVelocity ?? 0;
+    final absV = v.abs();
+    if (absV < 100) return;
+    if (v > 0) {
+      widget.game.changeDirection(Direction.down);
     } else {
-      if (velocity.abs() > (details.primaryVelocity ?? 0).abs() / 2) {
-        widget.game.changeDirection(Direction.down);
-      } else {
-        widget.game.changeDirection(Direction.right);
-      }
+      widget.game.changeDirection(Direction.up);
+    }
+  }
+
+  void _hSwipe(DragEndDetails details) {
+    final v = details.primaryVelocity ?? 0;
+    final absV = v.abs();
+    if (absV < 100) return;
+    if (v > 0) {
+      widget.game.changeDirection(Direction.right);
+    } else {
+      widget.game.changeDirection(Direction.left);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return RawKeyboardListener(
-      focusNode: FocusNode()..requestFocus(),
-      onKey: _onKey,
+    return KeyboardListener(
+      focusNode: _focusNode,
+      onKeyEvent: _onKey,
       child: GameScreenWrapper(
         title: 'Snake',
         scoreWidget: GameScoreDisplay(score: _currentState.score),
@@ -102,37 +101,33 @@ class _SnakeScreenState extends State<SnakeScreen> {
         },
         child: Stack(
           children: [
-            GestureDetector(
-              onPanEnd: _swipe,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final cellSize = (constraints.maxWidth / _currentState.gridWidth)
-                      .clamp(0.0, 40.0);
-                  return Center(
-                    child: CustomPaint(
-                      size: Size(
-                        cellSize * _currentState.gridWidth,
-                        cellSize * _currentState.gridHeight,
-                      ),
-                      painter: _SnakePainter(
-                        state: _currentState,
-                        cellSize: cellSize,
-                      ),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final cellSize =
+                    (constraints.maxWidth / _currentState.gridWidth).clamp(
+                      0.0,
+                      40.0,
+                    );
+                return Center(
+                  child: CustomPaint(
+                    size: Size(
+                      cellSize * _currentState.gridWidth,
+                      cellSize * _currentState.gridHeight,
                     ),
-                  );
-                },
-              ),
+                    painter: _SnakePainter(
+                      state: _currentState,
+                      cellSize: cellSize,
+                    ),
+                  ),
+                );
+              },
             ),
-            if (_currentState.status == GameStatus.idle)
-              Center(
-                child: ElevatedButton.icon(
-                  onPressed: _startGame,
-                  icon: const Icon(Icons.play_arrow),
-                  label: const Text('Jouer'),
-                ),
-              ),
             if (_showPause)
               GamePauseOverlay(
+                pauseLabel: 'Pause',
+                resumeLabel: 'Reprendre',
+                restartLabel: 'Recommencer',
+                quitLabel: 'Quitter',
                 onResume: () {
                   widget.game.resume();
                   setState(() => _showPause = false);
@@ -150,6 +145,11 @@ class _SnakeScreenState extends State<SnakeScreen> {
               GameOverOverlay(
                 won: false,
                 score: _currentState.score,
+                victoryLabel: 'Victoire !',
+                gameOverLabel: 'Partie terminée',
+                scoreLabel: 'Score',
+                playAgainLabel: 'Rejouer',
+                quitLabel: 'Quitter',
                 onRestart: () {
                   widget.game.start();
                 },
@@ -158,6 +158,13 @@ class _SnakeScreenState extends State<SnakeScreen> {
                   Navigator.of(context).pop();
                 },
               ),
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onVerticalDragEnd: _swipe,
+              onHorizontalDragEnd: _hSwipe,
+            ),
+          ),
           ],
         ),
       ),
@@ -221,7 +228,7 @@ class _SnakePainter extends CustomPainter {
         cellSize - 4,
         cellSize - 4,
       ),
-      const Radius.circular(cellSize / 2),
+      Radius.circular(cellSize / 2),
     );
     canvas.drawRRect(foodRect, foodPaint);
   }

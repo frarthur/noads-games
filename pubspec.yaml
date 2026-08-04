@@ -13,12 +13,17 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: ^0.20.2
+  shared_preferences: ^2.5.0
   game_engine:
     path: packages/game_engine
   storage_engine:
     path: packages/storage_engine
   stats_engine:
     path: packages/stats_engine
+  wallet_engine:
+    path: packages/wallet_engine
+  sound_engine:
+    path: packages/sound_engine
   game_ui:
     path: packages/game_ui
   game_snake:
@@ -31,6 +36,74 @@ dependencies:
     path: games/sudoku
   game_memory:
     path: games/memory
+  game_binary_puzzle:
+    path: games/binary_puzzle
+  game_minesweeper:
+    path: games/minesweeper
+  game_hitori:
+    path: games/hitori
+  game_futoshiki:
+    path: games/futoshiki
+  game_numberlink:
+    path: games/numberlink
+  game_skyscrapers:
+    path: games/skyscrapers
+  game_four_two_one:
+    path: games/four_two_one
+  game_yams:
+    path: games/yams
+  game_twelve_thirty:
+    path: games/twelve_thirty
+  game_nonogram:
+    path: games/nonogram
+  game_hidato:
+    path: games/hidato
+  game_fillomino:
+    path: games/fillomino
+  game_hashi:
+    path: games/hashi
+  game_slitherlink:
+    path: games/slitherlink
+  game_kakuro:
+    path: games/kakuro
+  game_tictactoe:
+    path: games/tictactoe
+  game_connect4:
+    path: games/connect4
+  game_peg_solitaire:
+    path: games/peg_solitaire
+  game_solitaire:
+    path: games/solitaire
+  game_freecell:
+    path: games/freecell
+  game_pyramid_solitaire:
+    path: games/pyramid_solitaire
+  game_golf_solitaire:
+    path: games/golf_solitaire
+  game_blackjack:
+    path: games/blackjack
+  game_roulette:
+    path: games/roulette
+  game_slot_machine:
+    path: games/slot_machine
+  game_pinguin:
+    path: games/pinguin
+  game_bomber:
+    path: games/bomber
+  game_battleship:
+    path: games/battleship
+  game_othello:
+    path: games/othello
+  game_checkers:
+    path: games/checkers
+  game_dominoes:
+    path: games/dominoes
+  game_mancala:
+    path: games/mancala
+  game_mahjong:
+    path: games/mahjong
+  game_chess:
+    path: games/chess
 
 dev_dependencies:
   flutter_test:

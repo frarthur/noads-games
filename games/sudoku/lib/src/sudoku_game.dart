@@ -12,8 +12,10 @@ class SudokuGame extends GameInstance {
   late List<List<int>> _puzzle;
   late List<List<int?>> _userGrid;
   late List<List<bool>> _givenCells;
+  late List<List<Set<int>>> _notes;
+  bool _pencilMode = false;
   int _errors = 0;
-  int _cluesToRemove = 40;
+  final int _cluesToRemove;
 
   final StreamController<GameState> _stateController =
       StreamController<GameState>.broadcast();
@@ -34,6 +36,7 @@ class SudokuGame extends GameInstance {
     _solution = _generator.generateSolution();
     _puzzle = _generator.generatePuzzle(_solution, _cluesToRemove);
     _userGrid = List.generate(9, (_) => List.filled(9, null));
+    _notes = List.generate(9, (_) => List.generate(9, (_) => <int>{}));
     _givenCells = List.generate(
       9,
       (y) => List.generate(9, (x) => _puzzle[y][x] != 0),
@@ -46,10 +49,20 @@ class SudokuGame extends GameInstance {
       }
     }
     _errors = 0;
+    _pencilMode = false;
   }
 
   @override
   void init() {
+    _state = SudokuState(
+      status: GameStatus.idle,
+      score: 0,
+      elapsedTime: Duration.zero,
+      puzzle: List.generate(9, (_) => List.filled(9, 0)),
+      solution: List.generate(9, (_) => List.filled(9, 0)),
+      userGrid: List.generate(9, (_) => List.filled(9, null)),
+      givenCells: List.generate(9, (_) => List.filled(9, false)),
+    );
     _generate();
     _accumulatedTime = Duration.zero;
     _updateState(GameStatus.idle);
@@ -57,6 +70,15 @@ class SudokuGame extends GameInstance {
 
   @override
   void start() {
+    _state = SudokuState(
+      status: GameStatus.idle,
+      score: 0,
+      elapsedTime: Duration.zero,
+      puzzle: List.generate(9, (_) => List.filled(9, 0)),
+      solution: List.generate(9, (_) => List.filled(9, 0)),
+      userGrid: List.generate(9, (_) => List.filled(9, null)),
+      givenCells: List.generate(9, (_) => List.filled(9, false)),
+    );
     _generate();
     _accumulatedTime = Duration.zero;
     _startTime = DateTime.now();
@@ -88,6 +110,19 @@ class SudokuGame extends GameInstance {
     if (_givenCells[row][col]) return;
 
     _userGrid[row][col] = number;
+    _notes[row][col].clear();
+
+    final boxRow = row - row % 3;
+    final boxCol = col - col % 3;
+    for (var y = 0; y < 9; y++) {
+      for (var x = 0; x < 9; x++) {
+        if (y == row ||
+            x == col ||
+            (y >= boxRow && y < boxRow + 3 && x >= boxCol && x < boxCol + 3)) {
+          _notes[y][x].remove(number);
+        }
+      }
+    }
 
     if (_solution[row][col] != number) {
       _errors++;
@@ -104,7 +139,27 @@ class SudokuGame extends GameInstance {
   void eraseCell(int row, int col) {
     if (_state.status != GameStatus.playing) return;
     if (_givenCells[row][col]) return;
-    _userGrid[row][col] = null;
+    if (_pencilMode) {
+      _notes[row][col].clear();
+    } else {
+      _userGrid[row][col] = null;
+    }
+    _updateState(GameStatus.playing);
+  }
+
+  void togglePencilMode() {
+    _pencilMode = !_pencilMode;
+    _updateState(_state.status);
+  }
+
+  void toggleNote(int row, int col, int number) {
+    if (_state.status != GameStatus.playing) return;
+    if (_givenCells[row][col]) return;
+    if (_userGrid[row][col] != null) return;
+    final cellNotes = _notes[row][col];
+    if (!cellNotes.add(number)) {
+      cellNotes.remove(number);
+    }
     _updateState(GameStatus.playing);
   }
 
@@ -134,8 +189,12 @@ class SudokuGame extends GameInstance {
       solution: _solution,
       userGrid: _userGrid.map((r) => List<int?>.from(r)).toList(),
       givenCells: _givenCells,
-      selectedRow: selectedRow ?? _state?.selectedRow,
-      selectedCol: selectedCol ?? _state?.selectedCol,
+      notes: _notes
+          .map((r) => r.map((s) => Set<int>.from(s)).toList())
+          .toList(),
+      pencilMode: _pencilMode,
+      selectedRow: selectedRow ?? _state.selectedRow,
+      selectedCol: selectedCol ?? _state.selectedCol,
       errors: _errors,
     );
     _stateController.add(_state);
@@ -168,12 +227,10 @@ class SudokuGame extends GameInstance {
       data: {
         'puzzle': _puzzle,
         'solution': _solution,
-        'userGrid': _userGrid
-            .map((r) => r.map((c) => c).toList())
-            .toList(),
-        'givenCells': _givenCells
-            .map((r) => r.map((c) => c).toList())
-            .toList(),
+        'userGrid': _userGrid.map((r) => r.map((c) => c).toList()).toList(),
+        'givenCells': _givenCells.map((r) => r.map((c) => c).toList()).toList(),
+        'notes': _notes.map((r) => r.map((s) => s.toList()).toList()).toList(),
+        'pencilMode': _pencilMode,
         'errors': _errors,
         'elapsedMs': _accumulatedTime.inMilliseconds,
         'score': _calculateScore(),
@@ -196,6 +253,19 @@ class SudokuGame extends GameInstance {
     _givenCells = (json['givenCells'] as List)
         .map((r) => (r as List).cast<bool>())
         .toList();
+    final savedNotes = json['notes'] as List?;
+    if (savedNotes != null) {
+      _notes = savedNotes
+          .map(
+            (r) => (r as List)
+                .map((s) => (s as List).cast<int>().toSet())
+                .toList(),
+          )
+          .toList();
+    } else {
+      _notes = List.generate(9, (_) => List.generate(9, (_) => <int>{}));
+    }
+    _pencilMode = json['pencilMode'] as bool? ?? false;
     _errors = json['errors'] as int;
     _accumulatedTime = Duration(milliseconds: json['elapsedMs'] as int);
     _updateState(GameStatus.idle);

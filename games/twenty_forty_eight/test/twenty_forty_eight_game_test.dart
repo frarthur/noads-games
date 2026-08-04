@@ -41,10 +41,12 @@ void main() {
 
     test('swipe changes the grid state', () {
       game.start();
-      final stateBefore = game.state;
       game.swipe(SwipeDirection.left);
       final stateAfter = game.state;
-      expect(stateAfter.status, anyOf(GameStatus.playing, GameStatus.won, GameStatus.lost));
+      expect(
+        stateAfter.status,
+        anyOf(GameStatus.playing, GameStatus.won, GameStatus.lost),
+      );
     });
 
     test('save and load restores score', () async {

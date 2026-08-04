@@ -11,11 +11,13 @@ class SudokuState extends GameState {
   final List<List<int>> solution;
   final List<List<int?>> userGrid;
   final List<List<bool>> givenCells;
+  final List<List<Set<int>>> notes;
+  final bool pencilMode;
   final int? selectedRow;
   final int? selectedCol;
   final int errors;
 
-  const SudokuState({
+  SudokuState({
     required this.status,
     required this.score,
     required this.elapsedTime,
@@ -23,10 +25,13 @@ class SudokuState extends GameState {
     required this.solution,
     required this.userGrid,
     required this.givenCells,
+    List<List<Set<int>>>? notes,
+    this.pencilMode = false,
     this.selectedRow,
     this.selectedCol,
     this.errors = 0,
-  });
+  }) : notes =
+           notes ?? List.generate(9, (_) => List.generate(9, (_) => <int>{}));
 
   SudokuState copyWith({
     GameStatus? status,
@@ -36,6 +41,8 @@ class SudokuState extends GameState {
     List<List<int>>? solution,
     List<List<int?>>? userGrid,
     List<List<bool>>? givenCells,
+    List<List<Set<int>>>? notes,
+    bool? pencilMode,
     int? selectedRow,
     int? selectedCol,
     int? errors,
@@ -48,6 +55,8 @@ class SudokuState extends GameState {
       solution: solution ?? this.solution,
       userGrid: userGrid ?? this.userGrid,
       givenCells: givenCells ?? this.givenCells,
+      notes: notes ?? this.notes,
+      pencilMode: pencilMode ?? this.pencilMode,
       selectedRow: selectedRow ?? this.selectedRow,
       selectedCol: selectedCol ?? this.selectedCol,
       errors: errors ?? this.errors,

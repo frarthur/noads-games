@@ -1,0 +1,17 @@
+name: wallet_engine
+description: Wallet/currency engine for NoAds Games.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.10.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

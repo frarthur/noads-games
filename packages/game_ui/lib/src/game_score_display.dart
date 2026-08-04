@@ -16,10 +16,7 @@ class GameScoreDisplay extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             '$score',
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-            ),
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
         ],
       ),

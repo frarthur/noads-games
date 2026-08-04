@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:game_engine/game_engine.dart';
+import 'package:sound_engine/sound_engine.dart';
 
 import 'twenty_forty_eight_state.dart';
 
@@ -51,14 +52,14 @@ class TwentyFortyEightGame extends GameInstance {
   @override
   void init() {
     _initGrid();
-    _updateState(GameStatus.idle);
+    _updateState(GameStatus.idle, newTiles: _gridBoolNonZero());
   }
 
   @override
   void start() {
     _initGrid();
     _startTime = DateTime.now();
-    _updateState(GameStatus.playing);
+    _updateState(GameStatus.playing, newTiles: _gridBoolNonZero());
   }
 
   @override
@@ -84,13 +85,16 @@ class TwentyFortyEightGame extends GameInstance {
   void swipe(SwipeDirection direction) {
     if (state.status != GameStatus.playing) return;
 
-    final rotated = direction == SwipeDirection.up || direction == SwipeDirection.down;
-    final reversed = direction == SwipeDirection.right || direction == SwipeDirection.down;
+    final rotated =
+        direction == SwipeDirection.up || direction == SwipeDirection.down;
+    final rotateCW = direction == SwipeDirection.down;
+    final reverseRow = direction == SwipeDirection.right;
 
     List<List<int>> grid = _grid;
-    if (rotated) grid = _rotateGrid(grid, !reversed);
-    if (reversed) grid = grid.map((r) => r.reversed.toList()).toList();
+    if (rotated) grid = _rotateGrid(grid, rotateCW);
+    if (reverseRow) grid = grid.map((r) => r.reversed.toList()).toList();
 
+    final mergePositions = <Point<int>>{};
     var moved = false;
     for (var y = 0; y < _size; y++) {
       var row = grid[y].where((v) => v != 0).toList();
@@ -98,6 +102,8 @@ class TwentyFortyEightGame extends GameInstance {
         if (row[i] == row[i + 1]) {
           row[i] *= 2;
           _score += row[i];
+          mergePositions.add(Point(i, y));
+          SoundManager.instance.merge();
           row.removeAt(i + 1);
           row.add(0);
         }
@@ -111,12 +117,47 @@ class TwentyFortyEightGame extends GameInstance {
     }
 
     if (moved) {
-      if (reversed) grid = grid.map((r) => r.reversed.toList()).toList();
-      if (rotated) grid = _rotateGrid(grid, reversed);
+      var transformedMerges = mergePositions;
+      if (reverseRow) {
+        transformedMerges = transformedMerges
+            .map((p) => Point(_size - 1 - p.x, p.y))
+            .toSet();
+      }
+      if (rotated) {
+        if (rotateCW) {
+          transformedMerges = transformedMerges
+              .map((p) => Point(_size - 1 - p.y, p.x))
+              .toSet();
+        } else {
+          transformedMerges = transformedMerges
+              .map((p) => Point(p.y, _size - 1 - p.x))
+              .toSet();
+        }
+      }
+
+      if (reverseRow) grid = grid.map((r) => r.reversed.toList()).toList();
+      if (rotated) grid = _rotateGrid(grid, !rotateCW);
       _grid = grid;
+
+      final gridAfterMove = _grid.map((r) => List<int>.from(r)).toList();
       _addRandomTile();
+
+      final newTiles = List.generate(_size, (_) => List.filled(_size, false));
+      final mergedTiles = List.generate(_size, (_) => List.filled(_size, false));
+      for (var y = 0; y < _size; y++) {
+        for (var x = 0; x < _size; x++) {
+          if (gridAfterMove[y][x] == 0 && _grid[y][x] != 0) {
+            newTiles[y][x] = true;
+          }
+        }
+      }
+      for (final p in transformedMerges) {
+        mergedTiles[p.y][p.x] = true;
+      }
+
       _updateElapsedTime();
-      _updateState(GameStatus.playing);
+      _updateState(GameStatus.playing,
+          newTiles: newTiles, mergedTiles: mergedTiles);
 
       if (_hasWon()) {
         _updateState(GameStatus.won);
@@ -175,13 +216,26 @@ class TwentyFortyEightGame extends GameInstance {
     _accumulatedTime = elapsed;
   }
 
-  void _updateState(GameStatus status) {
+  List<List<bool>> _gridBoolNonZero() {
+    final result = List.generate(_size, (_) => List.filled(_size, false));
+    for (var y = 0; y < _size; y++) {
+      for (var x = 0; x < _size; x++) {
+        if (_grid[y][x] != 0) result[y][x] = true;
+      }
+    }
+    return result;
+  }
+
+  void _updateState(GameStatus status,
+      {List<List<bool>>? newTiles, List<List<bool>>? mergedTiles}) {
     state = TwentyFortyEightState(
       status: status,
       score: _score,
       elapsedTime: _accumulatedTime,
       grid: _grid.map((r) => List<int>.from(r)).toList(),
       size: _size,
+      newTiles: newTiles ?? const [],
+      mergedTiles: mergedTiles ?? const [],
     );
     _stateController.add(state);
   }

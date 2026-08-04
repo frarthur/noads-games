@@ -6,7 +6,10 @@ class GameScreenWrapper extends StatelessWidget {
   final Widget? scoreWidget;
   final VoidCallback? onPause;
   final VoidCallback? onBack;
+  final VoidCallback? onRules;
   final bool showBackButton;
+  final bool isPaused;
+  final String rulesTooltip;
 
   const GameScreenWrapper({
     super.key,
@@ -15,7 +18,10 @@ class GameScreenWrapper extends StatelessWidget {
     this.scoreWidget,
     this.onPause,
     this.onBack,
+    this.onRules,
     this.showBackButton = true,
+    this.isPaused = false,
+    this.rulesTooltip = 'Règles',
   });
 
   @override
@@ -30,17 +36,21 @@ class GameScreenWrapper extends StatelessWidget {
             : null,
         title: Text(title),
         actions: [
+          if (onRules != null)
+            IconButton(
+              icon: const Icon(Icons.menu_book),
+              tooltip: rulesTooltip,
+              onPressed: onRules,
+            ),
           if (scoreWidget != null) scoreWidget!,
           if (onPause != null)
             IconButton(
-              icon: const Icon(Icons.pause),
+              icon: Icon(isPaused ? Icons.play_arrow : Icons.pause),
               onPressed: onPause,
             ),
         ],
       ),
-      body: SafeArea(
-        child: child,
-      ),
+      body: SafeArea(child: child),
     );
   }
 }

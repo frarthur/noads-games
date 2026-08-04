@@ -9,13 +9,17 @@ class TwentyFortyEightState extends GameState {
   Duration elapsedTime;
   final List<List<int>> grid;
   final int size;
+  final List<List<bool>> newTiles;
+  final List<List<bool>> mergedTiles;
 
-  const TwentyFortyEightState({
+  TwentyFortyEightState({
     required this.status,
     required this.score,
     required this.elapsedTime,
     required this.grid,
     required this.size,
+    this.newTiles = const [],
+    this.mergedTiles = const [],
   });
 
   TwentyFortyEightState copyWith({
@@ -24,6 +28,8 @@ class TwentyFortyEightState extends GameState {
     Duration? elapsedTime,
     List<List<int>>? grid,
     int? size,
+    List<List<bool>>? newTiles,
+    List<List<bool>>? mergedTiles,
   }) {
     return TwentyFortyEightState(
       status: status ?? this.status,
@@ -31,6 +37,8 @@ class TwentyFortyEightState extends GameState {
       elapsedTime: elapsedTime ?? this.elapsedTime,
       grid: grid ?? this.grid,
       size: size ?? this.size,
+      newTiles: newTiles ?? this.newTiles,
+      mergedTiles: mergedTiles ?? this.mergedTiles,
     );
   }
 

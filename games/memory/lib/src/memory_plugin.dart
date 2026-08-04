@@ -13,6 +13,10 @@ class MemoryPlugin extends GamePlugin<MemoryGame> {
       GameDifficulty.medium,
       GameDifficulty.hard,
     ],
+    rules:
+        'Règle 1 : Retournez deux cartes à la fois pour trouver des paires identiques.\n\n'
+        'Règle 2 : Si les deux cartes sont identiques, elles restent visibles. Sinon, elles se retournent.\n\n'
+        'Règle 3 : Retrouvez toutes les paires pour gagner la partie.',
   );
 
   @override

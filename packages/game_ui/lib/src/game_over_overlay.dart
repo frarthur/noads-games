@@ -5,6 +5,11 @@ class GameOverOverlay extends StatelessWidget {
   final int score;
   final VoidCallback onRestart;
   final VoidCallback onQuit;
+  final String victoryLabel;
+  final String gameOverLabel;
+  final String scoreLabel;
+  final String playAgainLabel;
+  final String quitLabel;
 
   const GameOverOverlay({
     super.key,
@@ -12,6 +17,11 @@ class GameOverOverlay extends StatelessWidget {
     required this.score,
     required this.onRestart,
     required this.onQuit,
+    this.victoryLabel = 'Victoire !',
+    this.gameOverLabel = 'Partie terminée',
+    this.scoreLabel = 'Score',
+    this.playAgainLabel = 'Rejouer',
+    this.quitLabel = 'Quitter',
   });
 
   @override
@@ -32,7 +42,7 @@ class GameOverOverlay extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  won ? 'Victoire !' : 'Partie terminée',
+                  won ? victoryLabel : gameOverLabel,
                   style: const TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
@@ -40,20 +50,20 @@ class GameOverOverlay extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Score : $score',
+                  '$scoreLabel : $score',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 24),
                 ElevatedButton.icon(
                   onPressed: onRestart,
                   icon: const Icon(Icons.restart_alt),
-                  label: const Text('Rejouer'),
+                  label: Text(playAgainLabel),
                 ),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
                   onPressed: onQuit,
                   icon: const Icon(Icons.exit_to_app),
-                  label: const Text('Quitter'),
+                  label: Text(quitLabel),
                 ),
               ],
             ),

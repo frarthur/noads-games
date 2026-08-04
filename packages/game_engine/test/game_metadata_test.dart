@@ -9,7 +9,11 @@ void main() {
         nameKey: 'game.snake.name',
         descriptionKey: 'game.snake.description',
         category: GameCategory.arcade,
-        difficulties: [GameDifficulty.easy, GameDifficulty.medium, GameDifficulty.hard],
+        difficulties: [
+          GameDifficulty.easy,
+          GameDifficulty.medium,
+          GameDifficulty.hard,
+        ],
       );
 
       expect(metadata.id, 'snake');

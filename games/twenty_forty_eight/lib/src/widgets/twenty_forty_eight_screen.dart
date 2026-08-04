@@ -24,26 +24,21 @@ class _TwentyFortyEightScreenState extends State<TwentyFortyEightScreen> {
   @override
   void initState() {
     super.initState();
-    final initialGrid = List.generate(
-      widget.game.state is TwentyFortyEightState
-          ? (widget.game.state as TwentyFortyEightState).size
-          : 4,
-      (_) => List.filled(4, 0),
-    );
     _currentState = TwentyFortyEightState(
       status: GameStatus.idle,
       score: 0,
       elapsedTime: Duration.zero,
-      grid: initialGrid,
-      size: initialGrid.length,
+      grid: List.generate(4, (_) => List.filled(4, 0)),
+      size: 4,
     );
     _subscription = widget.game.stateStream.listen((s) {
-      if (mounted) setState(() {
-        _currentState = s as TwentyFortyEightState;
-        _showPause = false;
-      });
+      if (mounted) {
+        setState(() {
+          _currentState = s as TwentyFortyEightState;
+          _showPause = false;
+        });
+      }
     });
-    widget.game.init();
   }
 
   @override
@@ -54,18 +49,30 @@ class _TwentyFortyEightScreenState extends State<TwentyFortyEightScreen> {
 
   Color _tileColor(int value) {
     switch (value) {
-      case 2: return const Color(0xFFEEE4DA);
-      case 4: return const Color(0xFFEDE0C8);
-      case 8: return const Color(0xFFF2B179);
-      case 16: return const Color(0xFFF59563);
-      case 32: return const Color(0xFFF67C5F);
-      case 64: return const Color(0xFFF65E3B);
-      case 128: return const Color(0xFFEDCF72);
-      case 256: return const Color(0xFFEDCC61);
-      case 512: return const Color(0xFFEDC850);
-      case 1024: return const Color(0xFFEDC53F);
-      case 2048: return const Color(0xFFEDC22E);
-      default: return const Color(0xFF3C3A32);
+      case 2:
+        return const Color(0xFFEEE4DA);
+      case 4:
+        return const Color(0xFFEDE0C8);
+      case 8:
+        return const Color(0xFFF2B179);
+      case 16:
+        return const Color(0xFFF59563);
+      case 32:
+        return const Color(0xFFF67C5F);
+      case 64:
+        return const Color(0xFFF65E3B);
+      case 128:
+        return const Color(0xFFEDCF72);
+      case 256:
+        return const Color(0xFFEDCC61);
+      case 512:
+        return const Color(0xFFEDC850);
+      case 1024:
+        return const Color(0xFFEDC53F);
+      case 2048:
+        return const Color(0xFFEDC22E);
+      default:
+        return const Color(0xFF3C3A32);
     }
   }
 
@@ -80,24 +87,7 @@ class _TwentyFortyEightScreenState extends State<TwentyFortyEightScreen> {
       },
       child: Stack(
         children: [
-          GestureDetector(
-            onHorizontalDragEnd: (d) {
-              if (_currentState.status != GameStatus.playing) return;
-              if ((d.primaryVelocity ?? 0) > 0) {
-                widget.game.swipe(SwipeDirection.right);
-              } else {
-                widget.game.swipe(SwipeDirection.left);
-              }
-            },
-            onVerticalDragEnd: (d) {
-              if (_currentState.status != GameStatus.playing) return;
-              if ((d.primaryVelocity ?? 0) > 0) {
-                widget.game.swipe(SwipeDirection.down);
-              } else {
-                widget.game.swipe(SwipeDirection.up);
-              }
-            },
-            child: Center(
+          Center(
               child: AspectRatio(
                 aspectRatio: 1,
                 child: Container(
@@ -119,7 +109,12 @@ class _TwentyFortyEightScreenState extends State<TwentyFortyEightScreen> {
                       final x = index % _currentState.size;
                       final y = index ~/ _currentState.size;
                       final value = _currentState.grid[y][x];
-                      return Container(
+                      final isNew = _currentState.newTiles.isNotEmpty &&
+                          _currentState.newTiles[y][x];
+                      final isMerged = _currentState.mergedTiles.isNotEmpty &&
+                          _currentState.mergedTiles[y][x];
+
+                      Widget tile = Container(
                         decoration: BoxDecoration(
                           color: _tileColor(value),
                           borderRadius: BorderRadius.circular(4),
@@ -137,22 +132,35 @@ class _TwentyFortyEightScreenState extends State<TwentyFortyEightScreen> {
                           ),
                         ),
                       );
+
+                      if (!isNew && !isMerged) {
+                        return tile;
+                      }
+
+                      final double begin = isNew ? 0.0 : 0.8;
+                      return TweenAnimationBuilder<double>(
+                        tween: Tween<double>(begin: begin, end: 1.0),
+                        duration: const Duration(milliseconds: 200),
+                        curve: isNew ? Curves.easeOutBack : Curves.elasticOut,
+                        builder: (context, value, child) {
+                          return Transform.scale(
+                            scale: value,
+                            child: child,
+                          );
+                        },
+                        child: tile,
+                      );
                     },
                   ),
                 ),
               ),
             ),
-          ),
-          if (_currentState.status == GameStatus.idle)
-            Center(
-              child: ElevatedButton.icon(
-                onPressed: () => widget.game.start(),
-                icon: const Icon(Icons.play_arrow),
-                label: const Text('Jouer'),
-              ),
-            ),
           if (_showPause)
             GamePauseOverlay(
+              pauseLabel: 'Pause',
+              resumeLabel: 'Reprendre',
+              restartLabel: 'Recommencer',
+              quitLabel: 'Quitter',
               onResume: () {
                 widget.game.resume();
                 setState(() => _showPause = false);
@@ -166,16 +174,37 @@ class _TwentyFortyEightScreenState extends State<TwentyFortyEightScreen> {
                 Navigator.of(context).pop();
               },
             ),
-          if (_currentState.status == GameStatus.won || _currentState.status == GameStatus.lost)
+          if (_currentState.status == GameStatus.won ||
+              _currentState.status == GameStatus.lost)
             GameOverOverlay(
               won: _currentState.status == GameStatus.won,
               score: _currentState.score,
+              victoryLabel: 'Victoire !',
+              gameOverLabel: 'Partie terminée',
+              scoreLabel: 'Score',
+              playAgainLabel: 'Rejouer',
+              quitLabel: 'Quitter',
               onRestart: () => widget.game.start(),
               onQuit: () {
                 widget.game.dispose();
                 Navigator.of(context).pop();
               },
             ),
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onHorizontalDragEnd: (d) {
+                if (_currentState.status != GameStatus.playing) return;
+                if ((d.primaryVelocity ?? 0) > 0) { widget.game.swipe(SwipeDirection.right); }
+                else { widget.game.swipe(SwipeDirection.left); }
+              },
+              onVerticalDragEnd: (d) {
+                if (_currentState.status != GameStatus.playing) return;
+                if ((d.primaryVelocity ?? 0) < 0) { widget.game.swipe(SwipeDirection.up); }
+                else { widget.game.swipe(SwipeDirection.down); }
+              },
+            ),
+          ),
         ],
       ),
     );

@@ -1,4 +1,3 @@
-import 'dart:math';
 import 'dart:ui';
 
 enum TetrominoType { I, O, T, S, Z, J, L }
@@ -92,10 +91,28 @@ class Tetromino {
   }
 
   Tetromino rotated() {
+    return Tetromino._(type: type, shape: rotate(), color: color);
+  }
+
+  factory Tetromino.fromShape(List<List<int>> shape, Color color) {
+    final matched = all.cast<Tetromino?>().firstWhere(
+      (t) => _shapeEqual(t!.shape, shape),
+      orElse: () => null,
+    );
     return Tetromino._(
-      type: type,
-      shape: rotate(),
+      type: matched?.type ?? TetrominoType.I,
+      shape: shape,
       color: color,
     );
+  }
+
+  static bool _shapeEqual(List<List<int>> a, List<List<int>> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      for (var j = 0; j < a[i].length; j++) {
+        if (a[i][j] != b[i][j]) return false;
+      }
+    }
+    return true;
   }
 }

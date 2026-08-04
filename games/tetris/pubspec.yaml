@@ -14,6 +14,8 @@ dependencies:
     path: ../../packages/game_engine
   game_ui:
     path: ../../packages/game_ui
+  sound_engine:
+    path: ../../packages/sound_engine
 
 dev_dependencies:
   flutter_test:

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:game_engine/game_engine.dart';
+import 'package:sound_engine/sound_engine.dart';
 
 import 'snake_state.dart';
 
@@ -9,46 +10,45 @@ class SnakeGame extends GameInstance {
   final int _gridWidth;
   final int _gridHeight;
   final int _tickMs;
-  
+
   @override
   late SnakeState state;
-  
+
   final StreamController<GameState> _stateController =
       StreamController<GameState>.broadcast();
-  
+
   Timer? _tickTimer;
   final Random _random = Random();
   DateTime? _startTime;
   DateTime? _pauseTime;
   Duration _accumulatedTime = Duration.zero;
 
-  SnakeGame({
-    int gridWidth = 20,
-    int gridHeight = 20,
-    int tickMs = 200,
-  })  : _gridWidth = gridWidth,
-       _gridHeight = gridHeight,
-       _tickMs = tickMs {
+  SnakeGame({int gridWidth = 20, int gridHeight = 20, int tickMs = 200})
+    : _gridWidth = gridWidth,
+      _gridHeight = gridHeight,
+      _tickMs = tickMs {
     _initState();
   }
 
   void _initState() {
     final startX = _gridWidth ~/ 2;
     final startY = _gridHeight ~/ 2;
+    final initialSnake = [
+      Point(startX, startY),
+      Point(startX - 1, startY),
+      Point(startX - 2, startY),
+    ];
     state = SnakeState(
       status: GameStatus.idle,
       score: 0,
       elapsedTime: Duration.zero,
-      snake: [
-        Point(startX, startY),
-        Point(startX - 1, startY),
-        Point(startX - 2, startY),
-      ],
-      food: _randomFood(),
+      snake: initialSnake,
+      food: const Point(-1, -1),
       direction: Direction.right,
       gridWidth: _gridWidth,
       gridHeight: _gridHeight,
     );
+    state = state.copyWith(food: _randomFood());
   }
 
   Point<int> _randomFood() {
@@ -115,16 +115,23 @@ class SnakeGame extends GameInstance {
 
   Direction _oppositeDirection(Direction d) {
     switch (d) {
-      case Direction.up: return Direction.down;
-      case Direction.down: return Direction.up;
-      case Direction.left: return Direction.right;
-      case Direction.right: return Direction.left;
+      case Direction.up:
+        return Direction.down;
+      case Direction.down:
+        return Direction.up;
+      case Direction.left:
+        return Direction.right;
+      case Direction.right:
+        return Direction.left;
     }
   }
 
   void _startTick() {
     _tickTimer?.cancel();
-    _tickTimer = Timer.periodic(Duration(milliseconds: _tickMs), (_) => _tick());
+    _tickTimer = Timer.periodic(
+      Duration(milliseconds: _tickMs),
+      (_) => _tick(),
+    );
   }
 
   void _tick() {
@@ -143,14 +150,15 @@ class SnakeGame extends GameInstance {
         newHead = Point(head.x + 1, head.y);
     }
 
-    final hitWall = newHead.x < 0 ||
-        newHead.x >= _gridWidth ||
-        newHead.y < 0 ||
-        newHead.y >= _gridHeight;
+    if (newHead.x < 0) newHead = Point(_gridWidth - 1, newHead.y);
+    if (newHead.x >= _gridWidth) newHead = Point(0, newHead.y);
+    if (newHead.y < 0) newHead = Point(newHead.x, _gridHeight - 1);
+    if (newHead.y >= _gridHeight) newHead = Point(newHead.x, 0);
 
     final hitSelf = state.snake.contains(newHead);
 
-    if (hitWall || hitSelf) {
+    if (hitSelf) {
+      SoundManager.instance.die();
       state = state.copyWith(status: GameStatus.lost);
       _tickTimer?.cancel();
       _updateElapsedTime();
@@ -170,6 +178,9 @@ class SnakeGame extends GameInstance {
       food: ateFood ? _randomFood() : state.food,
       score: state.score + (ateFood ? 10 : 0),
     );
+    if (ateFood) {
+      SoundManager.instance.eat();
+    }
     _updateElapsedTime();
     _emit();
   }

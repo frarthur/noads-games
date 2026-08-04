@@ -46,7 +46,7 @@ class MemoryState extends GameState {
   final int matchedPairs;
   final int totalPairs;
 
-  const MemoryState({
+  MemoryState({
     required this.status,
     required this.score,
     required this.elapsedTime,

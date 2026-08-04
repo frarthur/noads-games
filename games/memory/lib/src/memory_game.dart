@@ -23,16 +23,39 @@ class MemoryGame extends GameInstance {
   Duration _accumulatedTime = Duration.zero;
 
   static const _symbols = [
-    '🐶', '🐱', '🐭', '🐹', '🐰', '🦊',
-    '🐻', '🐼', '🐨', '🐯', '🦁', '🐮',
-    '🐷', '🐸', '🐵', '🐔', '🐧', '🐦',
-    '🐤', '🦋', '🐙', '🐳', '🐬', '🦀',
-    '🍎', '🍊', '🍋', '🍇', '🍓', '🍒',
+    '🐶',
+    '🐱',
+    '🐭',
+    '🐹',
+    '🐰',
+    '🦊',
+    '🐻',
+    '🐼',
+    '🐨',
+    '🐯',
+    '🦁',
+    '🐮',
+    '🐷',
+    '🐸',
+    '🐵',
+    '🐔',
+    '🐧',
+    '🐦',
+    '🐤',
+    '🦋',
+    '🐙',
+    '🐳',
+    '🐬',
+    '🦀',
+    '🍎',
+    '🍊',
+    '🍋',
+    '🍇',
+    '🍓',
+    '🍒',
   ];
 
-  MemoryGame({int cols = 4, int rows = 4})
-      : _cols = cols,
-        _rows = rows;
+  MemoryGame({int cols = 4, int rows = 4}) : _cols = cols, _rows = rows;
 
   int get totalPairs => (_cols * _rows) ~/ 2;
 
@@ -48,16 +71,12 @@ class MemoryGame extends GameInstance {
     final cardList = <MemoryCard>[];
     var id = 0;
     for (var pairId = 0; pairId < pairSymbols.length; pairId++) {
-      cardList.add(MemoryCard(
-        id: id++,
-        pairId: pairId,
-        symbol: pairSymbols[pairId],
-      ));
-      cardList.add(MemoryCard(
-        id: id++,
-        pairId: pairId,
-        symbol: pairSymbols[pairId],
-      ));
+      cardList.add(
+        MemoryCard(id: id++, pairId: pairId, symbol: pairSymbols[pairId]),
+      );
+      cardList.add(
+        MemoryCard(id: id++, pairId: pairId, symbol: pairSymbols[pairId]),
+      );
     }
     cardList.shuffle(_random);
     _cards = cardList;
@@ -165,13 +184,17 @@ class MemoryGame extends GameInstance {
       status: status,
       score: _calculateScore(),
       elapsedTime: _accumulatedTime,
-      cards: _cards.map((c) => MemoryCard(
-          id: c.id,
-          pairId: c.pairId,
-          symbol: c.symbol,
-          isFlipped: c.isFlipped,
-          isMatched: c.isMatched,
-        )).toList(),
+      cards: _cards
+          .map(
+            (c) => MemoryCard(
+              id: c.id,
+              pairId: c.pairId,
+              symbol: c.symbol,
+              isFlipped: c.isFlipped,
+              isMatched: c.isMatched,
+            ),
+          )
+          .toList(),
       cols: _cols,
       rows: _rows,
       attempts: _attempts,

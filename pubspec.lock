@@ -17,6 +17,62 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.13.1"
+  audioplayers:
+    dependency: transitive
+    description:
+      name: audioplayers
+      sha256: f16640453cc47487b7de72a2b28d37c7df1ac97999849f4a46d92b1d2b0f093d
+      url: "https://pub.dev"
+    source: hosted
+    version: "6.7.1"
+  audioplayers_android:
+    dependency: transitive
+    description:
+      name: audioplayers_android
+      sha256: "60a6728277228413a85755bd3ffd6fab98f6555608923813ce383b190a360605"
+      url: "https://pub.dev"
+    source: hosted
+    version: "5.2.1"
+  audioplayers_darwin:
+    dependency: transitive
+    description:
+      name: audioplayers_darwin
+      sha256: c994b3bb3a921e4904ac40e013fbc94488e824fd7c1de6326f549943b0b44a91
+      url: "https://pub.dev"
+    source: hosted
+    version: "6.4.0"
+  audioplayers_linux:
+    dependency: transitive
+    description:
+      name: audioplayers_linux
+      sha256: f75bce1ce864170ef5e6a2c6a61cd3339e1a17ce11e99a25bae4474ea491d001
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.2.1"
+  audioplayers_platform_interface:
+    dependency: transitive
+    description:
+      name: audioplayers_platform_interface
+      sha256: "0e2f6a919ab56d0fec272e801abc07b26ae7f31980f912f24af4748763e5a656"
+      url: "https://pub.dev"
+    source: hosted
+    version: "7.1.1"
+  audioplayers_web:
+    dependency: transitive
+    description:
+      name: audioplayers_web
+      sha256: "24a6f258062bd7da8cb2157e83fccb9816a08dd306cbaaa24f9813d071470545"
+      url: "https://pub.dev"
+    source: hosted
+    version: "5.2.1"
+  audioplayers_windows:
+    dependency: transitive
+    description:
+      name: audioplayers_windows
+      sha256: "95f875a96c88c3dbbcb608d4f8288e300b0113d256a81d0b3197fcc18f0dc91a"
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.3.1"
   boolean_selector:
     dependency: transitive
     description:
@@ -124,10 +180,143 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  game_battleship:
+    dependency: "direct main"
+    description:
+      path: "games/battleship"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_binary_puzzle:
+    dependency: "direct main"
+    description:
+      path: "games/binary_puzzle"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_blackjack:
+    dependency: "direct main"
+    description:
+      path: "games/blackjack"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_bomber:
+    dependency: "direct main"
+    description:
+      path: "games/bomber"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_checkers:
+    dependency: "direct main"
+    description:
+      path: "games/checkers"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_chess:
+    dependency: "direct main"
+    description:
+      path: "games/chess"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_connect4:
+    dependency: "direct main"
+    description:
+      path: "games/connect4"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_dominoes:
+    dependency: "direct main"
+    description:
+      path: "games/dominoes"
+      relative: true
+    source: path
+    version: "0.1.0"
   game_engine:
     dependency: "direct main"
     description:
       path: "packages/game_engine"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_fillomino:
+    dependency: "direct main"
+    description:
+      path: "games/fillomino"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_four_two_one:
+    dependency: "direct main"
+    description:
+      path: "games/four_two_one"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_freecell:
+    dependency: "direct main"
+    description:
+      path: "games/freecell"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_futoshiki:
+    dependency: "direct main"
+    description:
+      path: "games/futoshiki"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_golf_solitaire:
+    dependency: "direct main"
+    description:
+      path: "games/golf_solitaire"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_hashi:
+    dependency: "direct main"
+    description:
+      path: "games/hashi"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_hidato:
+    dependency: "direct main"
+    description:
+      path: "games/hidato"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_hitori:
+    dependency: "direct main"
+    description:
+      path: "games/hitori"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_kakuro:
+    dependency: "direct main"
+    description:
+      path: "games/kakuro"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_mahjong:
+    dependency: "direct main"
+    description:
+      path: "games/mahjong"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_mancala:
+    dependency: "direct main"
+    description:
+      path: "games/mancala"
       relative: true
     source: path
     version: "0.1.0"
@@ -138,10 +327,94 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  game_minesweeper:
+    dependency: "direct main"
+    description:
+      path: "games/minesweeper"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_nonogram:
+    dependency: "direct main"
+    description:
+      path: "games/nonogram"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_numberlink:
+    dependency: "direct main"
+    description:
+      path: "games/numberlink"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_othello:
+    dependency: "direct main"
+    description:
+      path: "games/othello"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_peg_solitaire:
+    dependency: "direct main"
+    description:
+      path: "games/peg_solitaire"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_pinguin:
+    dependency: "direct main"
+    description:
+      path: "games/pinguin"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_pyramid_solitaire:
+    dependency: "direct main"
+    description:
+      path: "games/pyramid_solitaire"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_roulette:
+    dependency: "direct main"
+    description:
+      path: "games/roulette"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_skyscrapers:
+    dependency: "direct main"
+    description:
+      path: "games/skyscrapers"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_slitherlink:
+    dependency: "direct main"
+    description:
+      path: "games/slitherlink"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_slot_machine:
+    dependency: "direct main"
+    description:
+      path: "games/slot_machine"
+      relative: true
+    source: path
+    version: "0.1.0"
   game_snake:
     dependency: "direct main"
     description:
       path: "games/snake"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_solitaire:
+    dependency: "direct main"
+    description:
+      path: "games/solitaire"
       relative: true
     source: path
     version: "0.1.0"
@@ -159,6 +432,20 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  game_tictactoe:
+    dependency: "direct main"
+    description:
+      path: "games/tictactoe"
+      relative: true
+    source: path
+    version: "0.1.0"
+  game_twelve_thirty:
+    dependency: "direct main"
+    description:
+      path: "games/twelve_thirty"
+      relative: true
+    source: path
+    version: "0.1.0"
   game_ui:
     dependency: "direct main"
     description:
@@ -166,6 +453,29 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  game_yams:
+    dependency: "direct main"
+    description:
+      path: "games/yams"
+      relative: true
+    source: path
+    version: "0.1.0"
+  http:
+    dependency: transitive
+    description:
+      name: http
+      sha256: "87721a4a50b19c7f1d49001e51409bddc46303966ce89a65af4f4e6004896412"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.6.0"
+  http_parser:
+    dependency: transitive
+    description:
+      name: http_parser
+      sha256: "178d74305e7866013777bab2c3d8726205dc5a4dd935297175b19a23a2e66571"
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.1.2"
   intl:
     dependency: "direct main"
     description:
@@ -335,7 +645,7 @@ packages:
     source: hosted
     version: "2.1.8"
   shared_preferences:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: shared_preferences
       sha256: c3025c5534b01739267eb7d76959bbc25a6d10f6988e1c2a3036940133dd10bf
@@ -395,6 +705,13 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+  sound_engine:
+    dependency: "direct main"
+    description:
+      path: "packages/sound_engine"
+      relative: true
+    source: path
+    version: "0.1.0"
   source_span:
     dependency: transitive
     description:
@@ -441,6 +758,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.1"
+  synchronized:
+    dependency: transitive
+    description:
+      name: synchronized
+      sha256: c254ade258ec8282947a0acbbc90b9575b4f19673533ee46f2f6e9b3aeefd7c0
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.4.0"
   term_glyph:
     dependency: transitive
     description:
@@ -489,6 +814,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "15.2.0"
+  wallet_engine:
+    dependency: "direct main"
+    description:
+      path: "packages/wallet_engine"
+      relative: true
+    source: path
+    version: "0.1.0"
   web:
     dependency: transitive
     description:

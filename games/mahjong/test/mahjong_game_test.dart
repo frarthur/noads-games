@@ -1,0 +1,51 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:game_engine/game_engine.dart';
+import 'package:game_mahjong/src/mahjong_game.dart';
+
+void main() {
+  group('MahjongGame', () {
+    late MahjongGame game;
+
+    setUp(() {
+      game = MahjongGame();
+    });
+
+    tearDown(() {
+      game.dispose();
+    });
+
+    test('init sets idle state', () {
+      game.init();
+      expect(game.state.status, GameStatus.idle);
+    });
+
+    test('start sets playing state', () {
+      game.start();
+      expect(game.state.status, GameStatus.playing);
+    });
+
+    test('initial tiles contain 36 tiles', () {
+      game.start();
+      final state = game.state;
+      expect(state.tiles.length, 36);
+    });
+
+    test('pause and resume', () {
+      game.start();
+      game.pause();
+      expect(game.state.status, GameStatus.paused);
+      game.resume();
+      expect(game.state.status, GameStatus.playing);
+    });
+
+    test('save and load', () async {
+      game.start();
+      final save = await game.save();
+      final newGame = MahjongGame();
+      newGame.init();
+      await newGame.load(save);
+      expect(newGame.state.tiles.length, 36);
+      newGame.dispose();
+    });
+  });
+}

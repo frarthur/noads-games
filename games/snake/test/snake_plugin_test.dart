@@ -5,17 +5,17 @@ import 'package:game_snake/src/snake_plugin.dart';
 void main() {
   group('SnakePlugin', () {
     test('metadata has correct id', () {
-      const plugin = SnakePlugin();
+      final plugin = SnakePlugin();
       expect(plugin.metadata.id, 'snake');
     });
 
     test('metadata has correct category', () {
-      const plugin = SnakePlugin();
+      final plugin = SnakePlugin();
       expect(plugin.metadata.category, GameCategory.arcade);
     });
 
     test('createGame returns SnakeGame for each difficulty', () {
-      const plugin = SnakePlugin();
+      final plugin = SnakePlugin();
       for (final d in GameDifficulty.values) {
         final game = plugin.createGame(d);
         expect(game, isNotNull);

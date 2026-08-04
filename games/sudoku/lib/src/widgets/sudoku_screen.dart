@@ -34,12 +34,13 @@ class _SudokuScreenState extends State<SudokuScreen> {
       givenCells: List.generate(9, (_) => List.filled(9, false)),
     );
     _subscription = widget.game.stateStream.listen((s) {
-      if (mounted) setState(() {
-        _currentState = s as SudokuState;
-        _showPause = false;
-      });
+      if (mounted) {
+        setState(() {
+          _currentState = s as SudokuState;
+          _showPause = false;
+        });
+      }
     });
-    widget.game.init();
   }
 
   @override
@@ -76,21 +77,47 @@ class _SudokuScreenState extends State<SudokuScreen> {
                       physics: const NeverScrollableScrollPhysics(),
                       gridDelegate:
                           const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 9,
-                      ),
+                            crossAxisCount: 9,
+                          ),
                       itemCount: 81,
                       itemBuilder: (context, index) {
                         final row = index ~/ 9;
                         final col = index % 9;
                         final value = _currentState.userGrid[row][col];
                         final isGiven = _currentState.givenCells[row][col];
-                        final isSelected = _currentState.selectedRow == row &&
+                        final notes = _currentState.notes[row][col];
+                        final isSelected =
+                            _currentState.selectedRow == row &&
                             _currentState.selectedCol == col;
                         final isSameRegion =
                             _currentState.selectedRow != null &&
-                                _currentState.selectedCol != null &&
-                                row ~/ 3 == _currentState.selectedRow! ~/ 3 &&
-                                col ~/ 3 == _currentState.selectedCol! ~/ 3;
+                            _currentState.selectedCol != null &&
+                            row ~/ 3 == _currentState.selectedRow! ~/ 3 &&
+                            col ~/ 3 == _currentState.selectedCol! ~/ 3;
+
+                        final Widget content;
+                        final scheme = Theme.of(context).colorScheme;
+                        if (value != null) {
+                          content = Text(
+                            '$value',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: isGiven
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                              color: isGiven
+                                  ? scheme.onSurface
+                                  : scheme.primary,
+                            ),
+                          );
+                        } else if (notes.isNotEmpty) {
+                          content = Padding(
+                            padding: const EdgeInsets.all(1),
+                            child: _NotesGrid(notes: notes),
+                          );
+                        } else {
+                          content = const SizedBox.shrink();
+                        }
 
                         return GestureDetector(
                           onTap: () => widget.game.selectCell(row, col),
@@ -101,28 +128,32 @@ class _SudokuScreenState extends State<SudokuScreen> {
                                 width: 0.5,
                               ),
                               color: isSelected
-                                  ? Colors.blue.shade100
+                                  ? scheme.primaryContainer
                                   : isSameRegion
-                                      ? Colors.blue.shade50
-                                      : null,
+                                  ? scheme.primaryContainer.withValues(
+                                      alpha: 0.4,
+                                    )
+                                  : null,
                             ),
-                            child: Center(
-                              child: Text(
-                                value != null ? '$value' : '',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: isGiven
-                                      ? FontWeight.bold
-                                      : FontWeight.normal,
-                                  color: isGiven ? Colors.black : Colors.blue,
-                                ),
-                              ),
-                            ),
+                            child: Center(child: content),
                           ),
                         );
                       },
                     ),
                   ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(4),
+                child: IconButton.filledTonal(
+                  tooltip: 'Mode notes',
+                  onPressed: widget.game.togglePencilMode,
+                  icon: const Icon(Icons.edit),
+                  style: _currentState.pencilMode
+                      ? IconButton.styleFrom(
+                          backgroundColor: Colors.blue.shade200,
+                        )
+                      : null,
                 ),
               ),
               Padding(
@@ -135,17 +166,14 @@ class _SudokuScreenState extends State<SudokuScreen> {
                       onPressed: () {
                         if (_currentState.selectedRow != null &&
                             _currentState.selectedCol != null) {
+                          final row = _currentState.selectedRow!;
+                          final col = _currentState.selectedCol!;
                           if (num == 0) {
-                            widget.game.eraseCell(
-                              _currentState.selectedRow!,
-                              _currentState.selectedCol!,
-                            );
+                            widget.game.eraseCell(row, col);
+                          } else if (_currentState.pencilMode) {
+                            widget.game.toggleNote(row, col, num);
                           } else {
-                            widget.game.placeNumber(
-                              _currentState.selectedRow!,
-                              _currentState.selectedCol!,
-                              num,
-                            );
+                            widget.game.placeNumber(row, col, num);
                           }
                         }
                       },
@@ -156,16 +184,12 @@ class _SudokuScreenState extends State<SudokuScreen> {
               ),
             ],
           ),
-          if (_currentState.status == GameStatus.idle)
-            Center(
-              child: ElevatedButton.icon(
-                onPressed: () => widget.game.start(),
-                icon: const Icon(Icons.play_arrow),
-                label: const Text('Jouer'),
-              ),
-            ),
           if (_showPause)
             GamePauseOverlay(
+              pauseLabel: 'Pause',
+              resumeLabel: 'Reprendre',
+              restartLabel: 'Recommencer',
+              quitLabel: 'Quitter',
               onResume: () {
                 widget.game.resume();
                 setState(() => _showPause = false);
@@ -183,6 +207,11 @@ class _SudokuScreenState extends State<SudokuScreen> {
             GameOverOverlay(
               won: true,
               score: _currentState.score,
+              victoryLabel: 'Victoire !',
+              gameOverLabel: 'Partie terminée',
+              scoreLabel: 'Score',
+              playAgainLabel: 'Rejouer',
+              quitLabel: 'Quitter',
               onRestart: () => widget.game.start(),
               onQuit: () {
                 widget.game.dispose();
@@ -191,6 +220,38 @@ class _SudokuScreenState extends State<SudokuScreen> {
             ),
         ],
       ),
+    );
+  }
+}
+
+class _NotesGrid extends StatelessWidget {
+  final Set<int> notes;
+
+  const _NotesGrid({required this.notes});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: List.generate(3, (r) {
+        return Expanded(
+          child: Row(
+            children: List.generate(3, (c) {
+              final num = r * 3 + c + 1;
+              return Expanded(
+                child: Center(
+                  child: Text(
+                    notes.contains(num) ? '$num' : '',
+                    style: TextStyle(
+                      fontSize: 7,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              );
+            }),
+          ),
+        );
+      }),
     );
   }
 }

@@ -13,6 +13,10 @@ class SnakePlugin extends GamePlugin<SnakeGame> {
       GameDifficulty.medium,
       GameDifficulty.hard,
     ],
+    rules:
+        'Règle 1 : Dirigez le serpent avec les touches directionnelles ou en glissant le doigt.\n\n'
+        'Règle 2 : Mangez la nourriture qui apparaît pour grandir et marquer des points.\n\n'
+        'Règle 3 : Évitez de heurter les murs ou la queue du serpent.',
   );
 
   @override

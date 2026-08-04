@@ -3,6 +3,7 @@ import 'dart:math';
 import 'dart:ui';
 
 import 'package:game_engine/game_engine.dart';
+import 'package:sound_engine/sound_engine.dart';
 
 import 'tetris_state.dart';
 import 'tetromino.dart';
@@ -27,6 +28,11 @@ class TetrisGame extends GameInstance {
   Duration _accumulatedTime = Duration.zero;
   int _level = 1;
   int _totalLines = 0;
+  Tetromino? _heldTetromino;
+  bool _canHold = true;
+  final bool _superMode;
+
+  TetrisGame({bool superMode = false}) : _superMode = superMode;
 
   @override
   TetrisState get state => _state;
@@ -73,6 +79,13 @@ class TetrisGame extends GameInstance {
     _level = 1;
     _totalLines = 0;
     _accumulatedTime = Duration.zero;
+    _state = TetrisState(
+      status: GameStatus.idle,
+      score: 0,
+      elapsedTime: Duration.zero,
+      board: _board,
+      level: _level,
+    );
     _spawnPiece();
     _state = _state.copyWith(status: GameStatus.playing, score: 0, level: 1);
     _startTime = DateTime.now();
@@ -133,6 +146,7 @@ class TetrisGame extends GameInstance {
 
   void _lockPiece() {
     if (_currentTetromino == null) return;
+    SoundManager.instance.drop();
     final shape = _currentTetromino!.shape;
     for (var y = 0; y < shape.length; y++) {
       for (var x = 0; x < shape[y].length; x++) {
@@ -146,38 +160,55 @@ class TetrisGame extends GameInstance {
       }
     }
     _clearLines();
+  }
+
+  void _afterClear() {
+    _canHold = true;
     _spawnPiece();
   }
 
   void _clearLines() {
-    int cleared = 0;
+    final fullRows = <int>[];
     for (var y = rows - 1; y >= 0; y--) {
       if (_board[y].every((cell) => cell != null)) {
-        _board.removeAt(y);
-        _board.insert(0, List.filled(cols, null));
-        cleared++;
-        y++;
+        fullRows.add(y);
       }
     }
-    if (cleared > 0) {
-      _totalLines += cleared;
-      final points = [0, 100, 300, 500, 800];
-      _state = _state.copyWith(
-        score: _state.score + (points[cleared] * _level),
-        linesCleared: cleared,
-      );
-      final newLevel = (_totalLines ~/ 10) + 1;
-      if (newLevel > _level) {
-        _level = newLevel;
-        _state = _state.copyWith(level: _level);
-        _tickTimer?.cancel();
-        _startTick();
-      }
+    if (fullRows.isNotEmpty) {
+      _state = _state.copyWith(clearingRows: fullRows);
+      _emit();
+      Timer(const Duration(milliseconds: 150), () {
+        for (final y in fullRows.reversed) {
+          _board.removeAt(y);
+          _board.insert(0, List.filled(cols, null));
+        }
+        final cleared = fullRows.length;
+        SoundManager.instance.lineClear();
+        _totalLines += cleared;
+        final points = [0, 100, 300, 500, 800];
+        _state = _state.copyWith(
+          score: _state.score + (points[cleared] * _level),
+          linesCleared: cleared,
+          clearingRows: null,
+        );
+        final newLevel = (_totalLines ~/ 10) + 1;
+        if (newLevel > _level) {
+          _level = newLevel;
+          _state = _state.copyWith(level: _level);
+          _tickTimer?.cancel();
+          _startTick();
+        }
+        _emit();
+        _afterClear();
+      });
+    } else {
+      _afterClear();
     }
   }
 
   void moveLeft() {
-    if (_state.status != GameStatus.playing || _currentTetromino == null) return;
+    if (_state.status != GameStatus.playing || _currentTetromino == null)
+      return;
     if (!_collides(_currentTetromino!.shape, _currentX - 1, _currentY)) {
       _currentX--;
       _emit();
@@ -185,7 +216,8 @@ class TetrisGame extends GameInstance {
   }
 
   void moveRight() {
-    if (_state.status != GameStatus.playing || _currentTetromino == null) return;
+    if (_state.status != GameStatus.playing || _currentTetromino == null)
+      return;
     if (!_collides(_currentTetromino!.shape, _currentX + 1, _currentY)) {
       _currentX++;
       _emit();
@@ -193,7 +225,8 @@ class TetrisGame extends GameInstance {
   }
 
   void moveDown() {
-    if (_state.status != GameStatus.playing || _currentTetromino == null) return;
+    if (_state.status != GameStatus.playing || _currentTetromino == null)
+      return;
     if (!_collides(_currentTetromino!.shape, _currentX, _currentY + 1)) {
       _currentY++;
       _emit();
@@ -204,20 +237,42 @@ class TetrisGame extends GameInstance {
   }
 
   void rotate() {
-    if (_state.status != GameStatus.playing || _currentTetromino == null) return;
+    if (_state.status != GameStatus.playing || _currentTetromino == null)
+      return;
     final rotated = _currentTetromino!.rotate();
     if (!_collides(rotated, _currentX, _currentY)) {
+      SoundManager.instance.rotate();
       _currentTetromino = _currentTetromino!.rotated();
       _emit();
     }
   }
 
   void hardDrop() {
-    if (_state.status != GameStatus.playing || _currentTetromino == null) return;
+    if (_state.status != GameStatus.playing || _currentTetromino == null)
+      return;
     while (!_collides(_currentTetromino!.shape, _currentX, _currentY + 1)) {
       _currentY++;
     }
     _lockPiece();
+    _emit();
+  }
+
+  void holdPiece() {
+    if (_state.status != GameStatus.playing || _currentTetromino == null) return;
+    if (!_superMode || !_canHold) return;
+    _canHold = false;
+
+    final current = _currentTetromino!;
+    if (_heldTetromino == null) {
+      _heldTetromino = current;
+      _spawnPiece();
+    } else {
+      final held = _heldTetromino!;
+      _heldTetromino = current;
+      _currentTetromino = held;
+      _currentX = (cols - held.shape[0].length) ~/ 2;
+      _currentY = 0;
+    }
     _emit();
   }
 
@@ -229,7 +284,10 @@ class TetrisGame extends GameInstance {
 
   void _startTick() {
     _tickTimer?.cancel();
-    _tickTimer = Timer.periodic(Duration(milliseconds: _tickMs), (_) => _tick());
+    _tickTimer = Timer.periodic(
+      Duration(milliseconds: _tickMs),
+      (_) => _tick(),
+    );
   }
 
   void _updateElapsedTime() {
@@ -241,25 +299,32 @@ class TetrisGame extends GameInstance {
   }
 
   void _emit() {
-    final pieces = _currentTetromino;
     _state = _state.copyWith(
       board: _board,
       currentPiece: _currentTetromino?.shape,
       currentPieceColor: _currentTetromino?.color,
       currentX: _currentX,
       currentY: _currentY,
+      heldPiece: _heldTetromino?.shape,
+      heldPieceColor: _heldTetromino?.color,
+      canHold: _canHold,
+      superMode: _superMode,
     );
     _stateController.add(_state);
   }
 
   @override
   Future<SaveData> save() async {
-    final boardJson = _board.map((row) =>
-        row.map((c) => c?.value.toRadixString(16).padLeft(8, '0')).toList()
-    ).toList();
+    final boardJson = _board
+        .map(
+          (row) => row
+              .map((c) => c?.toARGB32().toRadixString(16).padLeft(8, '0'))
+              .toList(),
+        )
+        .toList();
     return SaveData(
       gameId: 'tetris',
-      version: 1,
+      version: 2,
       savedAt: DateTime.now(),
       data: {
         'score': _state.score,
@@ -267,6 +332,10 @@ class TetrisGame extends GameInstance {
         'board': boardJson,
         'level': _level,
         'totalLines': _totalLines,
+        'superMode': _superMode,
+        'canHold': _canHold,
+        if (_heldTetromino != null) 'heldShape': _heldTetromino!.shape,
+        if (_heldTetromino != null) 'heldColor': _heldTetromino!.color.toARGB32(),
       },
     );
   }
@@ -277,6 +346,7 @@ class TetrisGame extends GameInstance {
     _initBoard();
     _level = (json['level'] ?? 1) as int;
     _totalLines = (json['totalLines'] ?? 0) as int;
+    _canHold = (json['canHold'] ?? true) as bool;
     final boardJson = json['board'] as List;
     for (var y = 0; y < boardJson.length && y < rows; y++) {
       final row = boardJson[y] as List;
@@ -286,6 +356,14 @@ class TetrisGame extends GameInstance {
           _board[y][x] = Color(int.parse(hex, radix: 16));
         }
       }
+    }
+    _spawnPiece();
+    final heldShape = json['heldShape'] as List?;
+    if (heldShape != null) {
+      _heldTetromino = Tetromino.fromShape(
+        heldShape.map((r) => (r as List).cast<int>().toList()).toList(),
+        Color(json['heldColor'] as int),
+      );
     }
     _state = _state.copyWith(
       score: (json['score'] ?? 0) as int,

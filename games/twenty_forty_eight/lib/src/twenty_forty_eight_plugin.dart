@@ -13,6 +13,10 @@ class TwentyFortyEightPlugin extends GamePlugin<TwentyFortyEightGame> {
       GameDifficulty.medium,
       GameDifficulty.hard,
     ],
+    rules:
+        'Règle 1 : Glissez les tuiles dans une direction (haut, bas, gauche, droite).\n\n'
+        'Règle 2 : Deux tuiles de même valeur qui se rencontrent fusionnent en une seule (leur somme).\n\n'
+        'Règle 3 : Atteignez la tuile 2048 pour gagner. Une nouvelle tuile apparaît après chaque mouvement.',
   );
 
   @override

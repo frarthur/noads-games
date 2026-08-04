@@ -1,6 +1,1 @@
-enum GameDifficultyEnum {
-  easy,
-  medium,
-  hard,
-  expert,
-}
+enum GameDifficultyEnum { easy, medium, hard, expert }

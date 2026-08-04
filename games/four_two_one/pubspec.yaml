@@ -1,0 +1,21 @@
+name: game_four_two_one
+description: 421 dice game for NoAds Games.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.10.1
+  flutter: ">=3.38.3"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  game_engine:
+    path: ../../packages/game_engine
+  game_ui:
+    path: ../../packages/game_ui
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

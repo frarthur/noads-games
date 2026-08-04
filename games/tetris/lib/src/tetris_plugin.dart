@@ -11,8 +11,16 @@ class TetrisPlugin extends GamePlugin<TetrisGame> {
     difficulties: [
       GameDifficulty.easy,
       GameDifficulty.medium,
-      GameDifficulty.hard,
     ],
+    modeLabels: {
+      GameDifficulty.easy: 'Normal',
+      GameDifficulty.medium: 'Super Tetris',
+    },
+    rules:
+        'Règle 1 : Les pièces tombent du haut de l\'écran. Déplacez-les et faites-les pivoter.\n\n'
+        'Règle 2 : Complétez des lignes horizontales pour les faire disparaître et marquer des points.\n\n'
+        'Règle 3 : La partie se termine si les pièces atteignent le haut de l\'écran.\n\n'
+        'Mode Super : Glissez vers le HAUT pour mettre une pièce en réserve.',
   );
 
   @override
@@ -20,6 +28,10 @@ class TetrisPlugin extends GamePlugin<TetrisGame> {
 
   @override
   TetrisGame createGame(GameDifficulty difficulty) {
-    return TetrisGame();
+    switch (difficulty) {
+      case GameDifficulty.easy: return TetrisGame(superMode: false);
+      case GameDifficulty.medium: return TetrisGame(superMode: true);
+      default: return TetrisGame(superMode: false);
+    }
   }
 }

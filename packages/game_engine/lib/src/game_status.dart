@@ -1,7 +1,1 @@
-enum GameStatus {
-  idle,
-  playing,
-  paused,
-  won,
-  lost,
-}
+enum GameStatus { idle, playing, paused, won, lost }

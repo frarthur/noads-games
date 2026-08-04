@@ -14,6 +14,10 @@ class SudokuPlugin extends GamePlugin<SudokuGame> {
       GameDifficulty.hard,
       GameDifficulty.expert,
     ],
+    rules:
+        'Règle 1 : Remplissez la grille 9×9 avec les chiffres de 1 à 9.\n\n'
+        'Règle 2 : Chaque ligne, colonne et bloc 3×3 doit contenir tous les chiffres sans répétition.\n\n'
+        'Règle 3 : Certains chiffres sont déjà placés comme indices de départ.',
   );
 
   @override

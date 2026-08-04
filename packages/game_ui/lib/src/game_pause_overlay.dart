@@ -4,12 +4,20 @@ class GamePauseOverlay extends StatelessWidget {
   final VoidCallback onResume;
   final VoidCallback onRestart;
   final VoidCallback onQuit;
+  final String pauseLabel;
+  final String resumeLabel;
+  final String restartLabel;
+  final String quitLabel;
 
   const GamePauseOverlay({
     super.key,
     required this.onResume,
     required this.onRestart,
     required this.onQuit,
+    this.pauseLabel = 'Pause',
+    this.resumeLabel = 'Reprendre',
+    this.restartLabel = 'Recommencer',
+    this.quitLabel = 'Quitter',
   });
 
   @override
@@ -25,27 +33,27 @@ class GamePauseOverlay extends StatelessWidget {
               children: [
                 const Icon(Icons.pause_circle, size: 64),
                 const SizedBox(height: 16),
-                const Text(
-                  'Pause',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                Text(
+                  pauseLabel,
+                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 24),
                 ElevatedButton.icon(
                   onPressed: onResume,
                   icon: const Icon(Icons.play_arrow),
-                  label: const Text('Reprendre'),
+                  label: Text(resumeLabel),
                 ),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
                   onPressed: onRestart,
-                  icon: const Icon(Icons.restart_alt),
-                  label: const Text('Recommencer'),
+                  icon: const Icon(Icons.refresh),
+                  label: Text(restartLabel),
                 ),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
                   onPressed: onQuit,
                   icon: const Icon(Icons.exit_to_app),
-                  label: const Text('Quitter'),
+                  label: Text(quitLabel),
                 ),
               ],
             ),

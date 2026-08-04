@@ -13,6 +13,10 @@ IconData gameCategoryIcon(GameCategory category) {
       return Icons.style;
     case GameCategory.plateau:
       return Icons.grid_on;
+    case GameCategory.des:
+      return Icons.casino;
+    case GameCategory.casino:
+      return Icons.diamond;
   }
 }
 
@@ -28,6 +32,10 @@ String gameCategoryLabel(GameCategory category) {
       return 'Cartes';
     case GameCategory.plateau:
       return 'Plateau';
+    case GameCategory.des:
+      return 'Dés';
+    case GameCategory.casino:
+      return 'Casino';
   }
 }
 
@@ -43,5 +51,9 @@ Color gameCategoryColor(GameCategory category, BuildContext context) {
       return Colors.red;
     case GameCategory.plateau:
       return Colors.brown;
+    case GameCategory.des:
+      return Colors.deepPurple;
+    case GameCategory.casino:
+      return Colors.amber;
   }
 }

@@ -7,6 +7,8 @@ class GameMetadata {
   final String descriptionKey;
   final GameCategory category;
   final List<GameDifficulty> difficulties;
+  final String? rules;
+  final Map<GameDifficulty, String>? modeLabels;
 
   const GameMetadata({
     required this.id,
@@ -14,5 +16,7 @@ class GameMetadata {
     required this.descriptionKey,
     required this.category,
     required this.difficulties,
+    this.rules,
+    this.modeLabels,
   });
 }

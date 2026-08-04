@@ -28,10 +28,7 @@ class GameGrid extends StatelessWidget {
       itemCount: games.length,
       itemBuilder: (context, index) {
         final game = games[index];
-        return GameCard(
-          metadata: game,
-          onTap: () => onGameTap(game),
-        );
+        return GameCard(metadata: game, onTap: () => onGameTap(game));
       },
     );
   }

@@ -15,7 +15,7 @@ class StorageEngine {
   StorageEngine._({
     required SharedPreferences prefs,
     required Directory baseDir,
-  })  : _prefs = prefs,
+  }) : _prefs = prefs,
        _baseDir = baseDir;
 
   static Future<StorageEngine> create() async {
@@ -61,9 +61,7 @@ class StorageEngine {
         .list()
         .where((entity) => entity is File && entity.path.endsWith('.json'))
         .toList();
-    return files
-        .map((f) => p.basenameWithoutExtension(f.path))
-        .toList();
+    return files.map((f) => p.basenameWithoutExtension(f.path)).toList();
   }
 
   void setString(String key, String value) {

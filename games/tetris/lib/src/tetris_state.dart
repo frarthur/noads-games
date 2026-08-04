@@ -16,8 +16,13 @@ class TetrisState extends GameState {
   final int currentY;
   final int? linesCleared;
   final int level;
+  final List<List<int>>? heldPiece;
+  final Color? heldPieceColor;
+  final bool canHold;
+  final bool superMode;
+  final List<int>? clearingRows;
 
-  const TetrisState({
+  TetrisState({
     required this.status,
     required this.score,
     required this.elapsedTime,
@@ -28,6 +33,11 @@ class TetrisState extends GameState {
     this.currentY = 0,
     this.linesCleared,
     this.level = 1,
+    this.heldPiece,
+    this.heldPieceColor,
+    this.canHold = true,
+    this.superMode = false,
+    this.clearingRows,
   });
 
   TetrisState copyWith({
@@ -41,6 +51,11 @@ class TetrisState extends GameState {
     int? currentY,
     int? linesCleared,
     int? level,
+    List<List<int>>? heldPiece,
+    Color? heldPieceColor,
+    bool? canHold,
+    bool? superMode,
+    List<int>? clearingRows,
   }) {
     return TetrisState(
       status: status ?? this.status,
@@ -53,6 +68,11 @@ class TetrisState extends GameState {
       currentY: currentY ?? this.currentY,
       linesCleared: linesCleared ?? this.linesCleared,
       level: level ?? this.level,
+      heldPiece: heldPiece ?? this.heldPiece,
+      heldPieceColor: heldPieceColor ?? this.heldPieceColor,
+      canHold: canHold ?? this.canHold,
+      superMode: superMode ?? this.superMode,
+      clearingRows: clearingRows ?? this.clearingRows,
     );
   }
 }

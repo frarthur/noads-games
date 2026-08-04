@@ -27,7 +27,7 @@ void main() {
 
     test('snake starts with 3 segments', () {
       game.start();
-      final state = game.state as SnakeState;
+      final state = game.state;
       expect(state.snake.length, 3);
     });
 
@@ -47,7 +47,7 @@ void main() {
     test('direction change does not allow reverse', () {
       game.start();
       game.changeDirection(Direction.left);
-      final state = game.state as SnakeState;
+      final state = game.state;
       expect(state.direction, isNot(Direction.left));
     });
 
@@ -56,7 +56,7 @@ void main() {
       final save = await game.save();
       final newGame = SnakeGame(gridWidth: 10, gridHeight: 10);
       await newGame.load(save);
-      final loadedState = newGame.state as SnakeState;
+      final loadedState = newGame.state;
       expect(loadedState.score, save.data['score']);
       newGame.dispose();
     });
